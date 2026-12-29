@@ -1,0 +1,944 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Nhận làm trang giới thiệu, web app nhỏ và sửa lỗi app React/TypeScript, ASP.NET Core. Báo giá rõ ràng, bàn giao mã nguồn.">
+  <title>Nhận làm web app &amp; trang web theo yêu cầu · Portfolio</title>
+  <!--
+    Trang chào dịch vụ — 1 file, không JavaScript, không tải gì từ ngoài.
+    Brand trung tính "Lập trình viên web". Liên hệ: Facebook, email, GitHub.
+  -->
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      --bg: #faf7f1;
+      --bg-alt: #f2ede2;
+      --surface: #fffdf9;
+      --text: #1c1a15;
+      --muted: #5d564a;
+      --line: #e2dacb;
+      --line-strong: #cfc4b0;
+
+      --accent: #1e5b4a;
+      --accent-strong: #164638;
+      --accent-soft: #dcece4;
+      --accent-ink: #ffffff;
+      --warm: #a8421f;
+      --warm-soft: #f6e2d6;
+
+      --shadow: 0 1px 2px rgb(28 26 21 / 0.05), 0 12px 32px -18px rgb(28 26 21 / 0.22);
+      --shadow-lift: 0 2px 4px rgb(28 26 21 / 0.06), 0 22px 40px -20px rgb(28 26 21 / 0.3);
+
+      --radius: 18px;
+      --radius-sm: 10px;
+      --max: 1080px;
+
+      --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+      --font-mono: "Cascadia Mono", Consolas, ui-monospace, "SF Mono", Menlo, monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #12110e;
+        --bg-alt: #191712;
+        --surface: #1d1b16;
+        --text: #efeae0;
+        --muted: #a9a091;
+        --line: #2e2a22;
+        --line-strong: #443e33;
+
+        --accent: #7fd0af;
+        --accent-strong: #a5e3c9;
+        --accent-soft: #19362b;
+        --accent-ink: #0d2a20;
+        --warm: #e9906a;
+        --warm-soft: #3a2318;
+
+        --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 14px 34px -18px rgb(0 0 0 / 0.7);
+        --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.35), 0 24px 44px -20px rgb(0 0 0 / 0.8);
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(60rem 34rem at 12% -8%, color-mix(in srgb, var(--accent-soft) 70%, transparent), transparent 70%),
+        radial-gradient(46rem 30rem at 96% 4%, color-mix(in srgb, var(--warm-soft) 65%, transparent), transparent 70%);
+      background-repeat: no-repeat;
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 1.0625rem;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection { background: var(--accent); color: var(--accent-ink); }
+
+    h1, h2, h3 { line-height: 1.15; margin: 0; text-wrap: balance; }
+    p { margin: 0; }
+    ul, ol { margin: 0; padding: 0; list-style: none; }
+    a { color: var(--accent); text-underline-offset: 0.18em; }
+    a:hover { color: var(--accent-strong); }
+    strong { font-weight: 700; }
+
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: var(--max);
+      margin-inline: auto;
+      padding-inline: clamp(1.1rem, 4vw, 2rem);
+    }
+
+    .skip-link {
+      position: absolute;
+      left: 1rem;
+      top: -4rem;
+      z-index: 100;
+      padding: 0.6rem 1rem;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 600;
+      text-decoration: none;
+      transition: top 0.15s ease;
+    }
+    .skip-link:focus { top: 0.75rem; color: var(--accent-ink); }
+
+    /* ---------- Header ---------- */
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 1.25rem;
+      padding-block: 0.7rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 2.35rem;
+      height: 2.35rem;
+      border-radius: 0.7rem;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 800;
+      font-size: 1.1rem;
+      box-shadow: var(--shadow);
+    }
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+    }
+    .brand-text small {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.15rem 0.25rem;
+      font-size: 0.95rem;
+    }
+    .nav a {
+      display: inline-block;
+      padding: 0.45rem 0.7rem;
+      border-radius: 999px;
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .nav a:hover { background: var(--accent-soft); color: var(--accent-strong); }
+    .nav .nav-cta {
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 600;
+    }
+    .nav .nav-cta:hover { background: var(--accent-strong); color: var(--accent-ink); }
+
+    /* ---------- Hero ---------- */
+
+    .hero { padding-block: clamp(2.5rem, 7vw, 5.5rem) clamp(2.5rem, 6vw, 4.5rem); }
+
+    .hero-grid {
+      display: grid;
+      gap: clamp(2rem, 5vw, 4rem);
+      align-items: center;
+    }
+
+    @media (min-width: 880px) {
+      .hero-grid { grid-template-columns: minmax(0, 1.22fr) minmax(0, 0.78fr); }
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .hero h1 {
+      margin-top: 0.85rem;
+      font-size: clamp(2.2rem, 5.6vw, 3.85rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.06;
+    }
+    .hero h1 .hl {
+      background: linear-gradient(transparent 64%, var(--accent-soft) 64%);
+      padding-inline: 0.06em;
+      border-radius: 3px;
+    }
+
+    .lead {
+      margin-top: 1.15rem;
+      max-width: 36rem;
+      font-size: clamp(1.05rem, 1.6vw, 1.2rem);
+      color: var(--muted);
+    }
+    .lead strong { color: var(--text); font-weight: 600; }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      margin-top: 1.6rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 2.9rem;
+      padding: 0.6rem 1.25rem;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      font-weight: 600;
+      font-size: 1rem;
+      line-height: 1.2;
+      text-decoration: none;
+      transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); box-shadow: var(--shadow); }
+    .btn-primary:hover { background: var(--accent-strong); color: var(--accent-ink); box-shadow: var(--shadow-lift); }
+    .btn-ghost { background: transparent; color: var(--text); border-color: var(--line-strong); }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent-strong); background: var(--surface); }
+
+    .quick-facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem 0.5rem;
+      margin-top: 1.5rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .quick-facts li {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.3rem 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--surface) 70%, transparent);
+    }
+    .quick-facts li::before {
+      content: "";
+      width: 0.42rem;
+      height: 0.42rem;
+      border-radius: 50%;
+      background: var(--accent);
+      flex: none;
+    }
+
+    /* ---------- Quote card (hero visual) ---------- */
+
+    .quote-card {
+      position: relative;
+      justify-self: center;
+      width: min(100%, 23rem);
+      padding: 1.5rem 1.5rem 1.35rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow-lift);
+      transform: rotate(1.2deg);
+    }
+
+    .quote-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .quote-title {
+      margin-top: 0.6rem;
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .quote-list {
+      margin-top: 0.85rem;
+      padding-top: 0.85rem;
+      border-top: 1px dashed var(--line-strong);
+      display: grid;
+      gap: 0.4rem;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+    .quote-list li { display: flex; gap: 0.55rem; }
+    .quote-list li::before { content: "+"; color: var(--accent); font-family: var(--font-mono); font-weight: 700; }
+    .quote-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      margin-top: 1rem;
+      padding-top: 0.9rem;
+      border-top: 2px solid var(--text);
+    }
+    .quote-total span { font-size: 0.9rem; color: var(--muted); }
+    .quote-total strong {
+      font-family: var(--font-mono);
+      font-size: 1.45rem;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .quote-note {
+      margin-top: 0.55rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .quote-stamp {
+      position: absolute;
+      top: -0.85rem;
+      right: 1.1rem;
+      padding: 0.22rem 0.7rem;
+      border: 2px solid var(--warm);
+      border-radius: 0.5rem;
+      background: var(--surface);
+      color: var(--warm);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transform: rotate(-4deg);
+    }
+
+    /* ---------- Sections ---------- */
+
+    .section { padding-block: clamp(3.2rem, 7.5vw, 5.75rem); }
+    section[id] { scroll-margin-top: 4.75rem; }
+    .section-tint {
+      background: var(--bg-alt);
+      border-block: 1px solid var(--line);
+    }
+
+    .section-head { max-width: 44rem; margin-bottom: clamp(1.6rem, 4vw, 2.6rem); }
+    .section-head h2 {
+      margin-top: 0.55rem;
+      font-size: clamp(1.65rem, 3.6vw, 2.4rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+    .section-lead { margin-top: 0.8rem; color: var(--muted); }
+
+    /* ---------- Cards ---------- */
+
+    .cards {
+      display: grid;
+      gap: 1.1rem;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      padding: 1.5rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .card:hover { transform: translateY(-3px); border-color: var(--line-strong); box-shadow: var(--shadow-lift); }
+
+    .card-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.7rem;
+    }
+    .card h3 { font-size: 1.22rem; font-weight: 800; letter-spacing: -0.02em; }
+
+    .badge {
+      flex: none;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .badge-progress { border-color: transparent; background: var(--accent-soft); color: var(--accent-strong); }
+
+    .project p { color: var(--muted); font-size: 0.97rem; }
+    .project .card-links { margin-top: auto; padding-top: 1rem; }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 1rem;
+    }
+    .chips li {
+      padding: 0.18rem 0.55rem;
+      border-radius: 0.45rem;
+      background: var(--bg-alt);
+      border: 1px solid var(--line);
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .card-links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; font-weight: 600; font-size: 0.95rem; }
+    .card-links a { text-decoration: none; border-bottom: 1.5px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+    .card-links a:hover { border-bottom-color: var(--accent); }
+
+    /* ---------- Services ---------- */
+
+    .service-featured {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent), var(--shadow);
+    }
+
+    .price {
+      margin-top: 0.7rem;
+      font-family: var(--font-mono);
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+    .price span { font-size: 0.95rem; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+    .duration {
+      margin-top: 0.1rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+    }
+
+    .ticks {
+      display: grid;
+      gap: 0.5rem;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px dashed var(--line-strong);
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+    .ticks li { position: relative; padding-left: 1.55rem; }
+    .ticks li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.38em;
+      width: 0.85rem;
+      height: 0.85rem;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      box-shadow: inset 0 0 0 2px var(--surface);
+    }
+    .ticks li::after {
+      content: "";
+      position: absolute;
+      left: 0.255rem;
+      top: 0.62em;
+      width: 0.34rem;
+      height: 0.2rem;
+      border-left: 2px solid var(--accent-strong);
+      border-bottom: 2px solid var(--accent-strong);
+      transform: rotate(-45deg);
+    }
+
+    .fine-print {
+      margin-top: 1.1rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* ---------- Process ---------- */
+
+    .steps {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.5rem), 1fr));
+      counter-reset: step;
+    }
+    .steps li {
+      position: relative;
+      padding: 1.35rem 1.35rem 1.35rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      counter-increment: step;
+    }
+    .steps li::before {
+      content: counter(step, decimal-leading-zero);
+      display: inline-block;
+      margin-bottom: 0.65rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+    .steps h3 { font-size: 1.08rem; font-weight: 700; letter-spacing: -0.01em; }
+    .steps p { margin-top: 0.45rem; font-size: 0.95rem; color: var(--muted); }
+
+    .promises {
+      display: grid;
+      gap: 1rem 2.5rem;
+      margin-top: 1.25rem;
+      padding: clamp(1.3rem, 3vw, 2rem);
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: var(--surface);
+    }
+    @media (min-width: 800px) {
+      .promises { grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr); align-items: start; }
+    }
+    .promises h3 { font-size: 1.22rem; font-weight: 800; letter-spacing: -0.02em; }
+    .promises .ticks { margin-top: 0; padding-top: 0; border-top: 0; }
+
+    /* ---------- FAQ ---------- */
+
+    .faq { display: grid; gap: 0.7rem; max-width: 48rem; }
+    .faq details {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      padding: 0 1.15rem;
+    }
+    .faq summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.95rem 0;
+      cursor: pointer;
+      font-weight: 700;
+      list-style: none;
+    }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after {
+      content: "+";
+      flex: none;
+      font-family: var(--font-mono);
+      font-size: 1.3rem;
+      line-height: 1;
+      color: var(--accent);
+      transition: transform 0.15s ease;
+    }
+    .faq details[open] summary::after { transform: rotate(45deg); }
+    .faq details p { padding-bottom: 1rem; color: var(--muted); font-size: 0.97rem; }
+
+    /* ---------- Contact ---------- */
+
+    .contact-panel {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(1.6rem, 5vw, 3.25rem);
+      border-radius: calc(var(--radius) + 8px);
+      background: var(--accent);
+      color: var(--accent-ink);
+      box-shadow: var(--shadow-lift);
+    }
+    .contact-panel::after {
+      content: "";
+      position: absolute;
+      inset: auto -6rem -9rem auto;
+      width: 22rem;
+      height: 22rem;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--accent-ink) 22%, transparent), transparent 68%);
+      pointer-events: none;
+    }
+    .contact-panel > * { position: relative; z-index: 1; }
+    .contact-panel .eyebrow { color: color-mix(in srgb, var(--accent-ink) 78%, transparent); }
+    .contact-panel h2 {
+      margin-top: 0.6rem;
+      max-width: 24em;
+      font-size: clamp(1.7rem, 4vw, 2.6rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+    .contact-panel > p { margin-top: 0.9rem; max-width: 36rem; color: color-mix(in srgb, var(--accent-ink) 86%, transparent); }
+
+    .contact-actions { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 1.5rem; }
+
+    .btn-light { background: var(--accent-ink); color: var(--accent); }
+    .btn-light:hover { background: color-mix(in srgb, var(--accent-ink) 88%, var(--accent)); color: var(--accent-strong); }
+    .btn-outline-light { border-color: color-mix(in srgb, var(--accent-ink) 55%, transparent); color: var(--accent-ink); }
+    .btn-outline-light:hover { border-color: var(--accent-ink); background: color-mix(in srgb, var(--accent-ink) 12%, transparent); color: var(--accent-ink); }
+
+    .contact-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.75rem;
+      margin-top: 1.35rem;
+      font-size: 0.95rem;
+      color: color-mix(in srgb, var(--accent-ink) 86%, transparent);
+    }
+    .contact-list li { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+    .contact-list span:first-child { font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; color: color-mix(in srgb, var(--accent-ink) 70%, transparent); }
+    .contact-list a { color: var(--accent-ink); text-underline-offset: 0.18em; overflow-wrap: anywhere; }
+    .contact-list a:hover { color: var(--accent-ink); text-decoration-thickness: 2px; }
+
+    /* ---------- Footer ---------- */
+
+    .site-footer { padding-block: 2rem 2.5rem; font-size: 0.88rem; color: var(--muted); }
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem 2rem; }
+
+    @media (max-width: 560px) {
+      .site-header { position: static; }
+      section[id] { scroll-margin-top: 1rem; }
+      .brand-text small { display: none; }
+      .quote-card { transform: none; }
+      .header-inner { justify-content: center; }
+      .nav { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Chuyển tới nội dung</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">W</span>
+        <span class="brand-text">Lập trình viên web<small>Portfolio</small></span>
+      </a>
+      <nav aria-label="Điều hướng chính">
+        <ul class="nav">
+          <li><a href="#du-an">Dự án</a></li>
+          <li><a href="#dich-vu">Dịch vụ &amp; giá</a></li>
+          <li><a href="#quy-trinh">Quy trình</a></li>
+          <li><a class="nav-cta" href="#lien-he">Liên hệ</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Nhận làm web · React / TypeScript · ASP.NET Core</p>
+          <h1 id="hero-title">Web app gọn gàng, <span class="hl">chạy thật</span>, bàn giao rõ ràng.</h1>
+          <p class="lead">Mình là lập trình viên web ở Việt Nam. Mình nhận làm <strong>trang giới thiệu</strong>, <strong>web app nhỏ</strong> và <strong>sửa – thêm tính năng cho app có sẵn</strong>: giao diện dùng tốt trên điện thoại, phần logic quan trọng có test, bàn giao kèm mã nguồn.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#lien-he">Trao đổi về dự án của bạn</a>
+            <a class="btn btn-ghost" href="#du-an">Xem dự án</a>
+          </div>
+          <ul class="quick-facts" aria-label="Cam kết nhanh">
+            <li>Trả lời trong 24 giờ</li>
+            <li>Báo giá trước khi làm</li>
+            <li>Cọc 50%, nghiệm thu xong trả nốt</li>
+          </ul>
+        </div>
+
+        <aside class="quote-card" aria-label="Ví dụ báo giá">
+          <span class="quote-stamp" aria-hidden="true">rõ phạm vi</span>
+          <div class="quote-head">
+            <span>Báo giá mẫu</span>
+            <span>#001</span>
+          </div>
+          <p class="quote-title">Trang giới thiệu 1 trang</p>
+          <ul class="quote-list">
+            <li>Thiết kế theo nội dung của bạn</li>
+            <li>Chạy tốt trên điện thoại</li>
+            <li>Nút nhắn Zalo · Facebook</li>
+            <li>Bàn giao mã nguồn</li>
+          </ul>
+          <div class="quote-total">
+            <span>2–3 ngày</span>
+            <strong>800.000đ</strong>
+          </div>
+          <p class="quote-note">Cọc 50% · nghiệm thu xong trả nốt</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="du-an" class="section section-tint" aria-labelledby="du-an-title">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow">Dự án</p>
+          <h2 id="du-an-title">Thứ mình đã và đang tự tay làm</h2>
+          <p class="section-lead">Đây là những dự án mình thực sự viết, không phải bài tập chép mẫu. Có cái mở công khai để bạn xem, có cái mã nguồn riêng tư và mình mở xem cùng bạn khi trao đổi.</p>
+        </header>
+
+        <div class="cards">
+          <article class="card project">
+            <header class="card-top">
+              <h3>Sổ Chi Tiêu</h3>
+              <span class="badge badge-progress">Đang xây</span>
+            </header>
+            <p>App quản lý chi tiêu cá nhân cho người Việt: tiền tính bằng số nguyên đồng, dữ liệu lưu ngay trong trình duyệt và không gửi đi đâu. Đã có khung dự án, CI/deploy và lõi đọc – định dạng tiền VNĐ kèm test; mình đang làm tiếp phần nhập sao kê ngân hàng và đối soát ví.</p>
+            <ul class="chips" aria-label="Công nghệ">
+              <li>React 19</li>
+              <li>TypeScript</li>
+              <li>Vite</li>
+              <li>Dexie</li>
+              <li>Vitest</li>
+              <li>Playwright</li>
+            </ul>
+            <p class="card-links">
+              <a href="https://dajtkw.github.io/mmc/" target="_blank" rel="noopener">Xem bản đang dựng <span aria-hidden="true">↗</span></a>
+              <a href="https://github.com/dajtkw/mmc" target="_blank" rel="noopener">Mã nguồn <span aria-hidden="true">↗</span></a>
+            </p>
+          </article>
+
+          <article class="card project">
+            <header class="card-top">
+              <h3>Simple Note “Hehe”</h3>
+              <span class="badge">Mã nguồn riêng tư</span>
+            </header>
+            <p>Web app ghi chú nhiều lớp “khó”: bảng ghim realtime bằng SignalR, note tự hủy mã hoá AES-GCM, note kiểu RPG (nhiệm vụ, XP, shop skin) và tường tâm sự ẩn danh có rate limit. Mình có thể mở máy xem cùng bạn khi trao đổi.</p>
+            <ul class="chips" aria-label="Công nghệ">
+              <li>ASP.NET Core 10</li>
+              <li>SignalR</li>
+              <li>PostgreSQL</li>
+              <li>Docker</li>
+              <li>Identity</li>
+            </ul>
+          </article>
+
+          <article class="card project">
+            <header class="card-top">
+              <h3>Online Examination System</h3>
+              <span class="badge">Đồ án môn học</span>
+            </header>
+            <p>Trang web thi trực tuyến làm cho bài tập lớn môn Bảo mật thông tin: đăng ký, đăng nhập và xác thực hai lớp (2FA) cho tài khoản.</p>
+            <ul class="chips" aria-label="Công nghệ">
+              <li>HTML</li>
+              <li>JavaScript</li>
+              <li>2FA</li>
+            </ul>
+            <p class="card-links">
+              <a href="https://github.com/dajtkw/Online-Examination-System-Project" target="_blank" rel="noopener">Mã nguồn <span aria-hidden="true">↗</span></a>
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="dich-vu" class="section" aria-labelledby="dich-vu-title">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow">Dịch vụ &amp; giá tham khảo</p>
+          <h2 id="dich-vu-title">Chọn một gói, hoặc mô tả việc của bạn</h2>
+          <p class="section-lead">Giá dưới đây là mức khởi điểm để bạn dễ hình dung. Mình luôn báo giá cố định bằng văn bản sau khi nghe yêu cầu — không phát sinh khi chưa thống nhất.</p>
+        </header>
+
+        <div class="cards">
+          <article class="card service">
+            <h3>Trang giới thiệu 1 trang</h3>
+            <p class="price">từ 800.000<span>đ</span></p>
+            <p class="duration">2–3 ngày</p>
+            <ul class="ticks">
+              <li>Cho tiệm, quán, dịch vụ cá nhân hoặc portfolio</li>
+              <li>Giới thiệu, bảng giá / menu, nút nhắn Zalo · Facebook</li>
+              <li>Chạy tốt trên điện thoại, tải nhanh, SEO cơ bản</li>
+              <li>Đưa lên GitHub Pages / Cloudflare Pages giúp bạn</li>
+            </ul>
+          </article>
+
+          <article class="card service service-featured">
+            <h3>Web app nhỏ theo yêu cầu</h3>
+            <p class="price">từ 3.000.000<span>đ</span></p>
+            <p class="duration">5–10 ngày</p>
+            <ul class="ticks">
+              <li>Công cụ nội bộ, sổ quản lý, form đặt lịch / đặt hàng</li>
+              <li>React + TypeScript, hoặc ASP.NET Core + PostgreSQL</li>
+              <li>Lưu dữ liệu trong trình duyệt hoặc backend riêng</li>
+              <li>Có test cho phần logic quan trọng</li>
+            </ul>
+          </article>
+
+          <article class="card service">
+            <h3>Sửa app có sẵn</h3>
+            <p class="price">từ 500.000<span>đ</span></p>
+            <p class="duration">1–3 ngày · tính theo việc</p>
+            <ul class="ticks">
+              <li>Sửa lỗi, thêm tính năng nhỏ cho app React / .NET</li>
+              <li>Viết test, sửa CI, cải thiện accessibility</li>
+              <li>Phù hợp khi bạn đang tự làm app và bị kẹt</li>
+            </ul>
+          </article>
+        </div>
+
+        <p class="fine-print">Bảo trì nhẹ: 300.000đ/tháng (sửa lỗi nhỏ, cập nhật nội dung). Chưa có tên miền hay hosting? Mình tư vấn cách miễn phí trước khi bạn quyết định.</p>
+      </div>
+    </section>
+
+    <section id="quy-trinh" class="section section-tint" aria-labelledby="quy-trinh-title">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow">Quy trình</p>
+          <h2 id="quy-trinh-title">Bốn bước, không vòng vo</h2>
+        </header>
+
+        <ol class="steps">
+          <li>
+            <h3>Bạn mô tả việc</h3>
+            <p>Bạn cần gì, cho ai dùng, thích kiểu gì. Càng cụ thể càng nhanh — có ảnh mẫu càng tốt.</p>
+          </li>
+          <li>
+            <h3>Mình gửi báo giá</h3>
+            <p>Trong 24 giờ: giá cố định, thời gian, phạm vi và số lần sửa. Bạn đồng ý mới bắt đầu.</p>
+          </li>
+          <li>
+            <h3>Cọc 50% và bắt đầu</h3>
+            <p>Mình gửi bản chạy được sớm để bạn xem trước khi hoàn thiện. Góp ý trong phạm vi đã thống nhất.</p>
+          </li>
+          <li>
+            <h3>Nghiệm thu &amp; bàn giao</h3>
+            <p>Bạn kiểm tra xong, trả 50% còn lại. Mình bàn giao mã nguồn kèm hướng dẫn chạy và đưa lên mạng.</p>
+          </li>
+        </ol>
+
+        <div class="promises">
+          <h3>Mình cam kết</h3>
+          <ul class="ticks">
+            <li>Không nhận việc mình không làm được — không hợp thì mình nói thẳng.</li>
+            <li>Báo giá trước; không phát sinh chi phí khi chưa thống nhất.</li>
+            <li>Mã nguồn là của bạn; mình không gắn theo dõi hay quảng cáo vào sản phẩm bàn giao.</li>
+            <li>Phần logic quan trọng có test và CI chạy tự động.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="cau-hoi" class="section" aria-labelledby="cau-hoi-title">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow">Hỏi nhanh</p>
+          <h2 id="cau-hoi-title">Vài câu hay được hỏi</h2>
+        </header>
+
+        <div class="faq">
+          <details>
+            <summary>Mình chưa biết cần gì chính xác thì sao?</summary>
+            <p>Cứ nhắn mô tả bằng lời thường. Mình hỏi lại vài câu rồi đề xuất gói phù hợp; nếu thấy không cần thuê mình, mình cũng sẽ nói thẳng.</p>
+          </details>
+          <details>
+            <summary>Thanh toán bằng cách nào?</summary>
+            <p>Chuyển khoản ngân hàng hoặc MoMo. Cọc 50% trước khi làm, 50% còn lại sau khi bạn nghiệm thu.</p>
+          </details>
+          <details>
+            <summary>Sau khi bàn giao, mình có tự sửa được không?</summary>
+            <p>Có. Bạn nhận mã nguồn đầy đủ kèm hướng dẫn chạy và đưa lên mạng, nên có thể tự sửa hoặc nhờ người khác tiếp tục.</p>
+          </details>
+          <details>
+            <summary>Dữ liệu của mình có bị gửi đi đâu không?</summary>
+            <p>Không. Với app chạy trong trình duyệt, dữ liệu nằm ngay trên máy người dùng. Sản phẩm bàn giao không gắn theo dõi hay quảng cáo.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="lien-he" class="section" aria-labelledby="lien-he-title">
+      <div class="wrap">
+        <div class="contact-panel">
+          <p class="eyebrow">Liên hệ</p>
+          <h2 id="lien-he-title">Có việc cần làm? Nhắn mình một câu mô tả.</h2>
+          <p>Mình thường trả lời trong vòng 24 giờ. Cứ gửi mô tả ngắn hoặc link tham khảo — chưa cần chuẩn bị gì nhiều.</p>
+
+          <div class="contact-actions">
+            <a class="btn btn-light" href="https://www.facebook.com/BTD.DN146" target="_blank" rel="noopener">Nhắn Facebook</a>
+            <a class="btn btn-outline-light" href="mailto:buithanhdat1462004@gmail.com">Gửi email</a>
+            <a class="btn btn-outline-light" href="https://github.com/dajtkw" target="_blank" rel="noopener">GitHub</a>
+          </div>
+
+          <ul class="contact-list" aria-label="Thông tin liên hệ thêm">
+            <li><span>Email</span> <a href="mailto:buithanhdat1462004@gmail.com">buithanhdat1462004@gmail.com</a></li>
+            <li><span>Facebook</span> <a href="https://www.facebook.com/BTD.DN146" target="_blank" rel="noopener">fb.com/BTD.DN146</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>© 2026 · Portfolio cá nhân.</p>
+      <p>Trang tĩnh một file: không JavaScript, không theo dõi, không tải gì từ máy chủ khác.</p>
+    </div>
+  </footer>
+</body>
+</html>
